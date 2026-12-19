@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Note</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#c4572b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📝</text></svg>">
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#222;--mute:#6f6a63;--line:#e6e1da;--acc:#c4572b;--accink:#fff;--chip:#f0ebe3;--danger:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#252320;--ink:#eee9e2;--mute:#9d968c;--line:#38342f;--acc:#e07a4f;--accink:#1b1a18;--chip:#302d29;--danger:#f2877f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:680px;margin:0 auto;padding:16px 16px 80px}
+h1{font-size:1.3rem;margin:4px 0 12px;display:flex;align-items:center}
+h1 span{flex:1}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 8px}
+textarea{min-height:100px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.p{background:var(--acc);color:var(--accink);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.p:disabled{opacity:.5}
+.g{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+.mute{color:var(--mute);font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{background:var(--chip);color:var(--ink);border:1px solid transparent;border-radius:99px;padding:3px 11px;font:inherit;font-size:.82rem;cursor:pointer}
+.chip.on{border-color:var(--acc);color:var(--acc)}
+.chip.del{color:var(--danger)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.note.pin{border-color:var(--acc)}
+.note p{margin:0 0 8px;white-space:pre-wrap;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.err{color:var(--danger);font-size:.9rem;min-height:1.3em}
+[hidden]{display:none!important}
+#login{max-width:360px;margin:12vh auto 0}
+</style>
+</head>
+<body>
+<main>
+  <section id="login" hidden>
+    <h1>📝 Smart Note</h1>
+    <input id="em" type="email" placeholder="Email" autocomplete="username">
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="err" id="lerr"></div>
+    <button class="p" id="lbtn" style="width:100%">Log in</button>
+  </section>
+
+  <section id="app" hidden>
+    <h1><span>📝 Smart Note</span><button class="g" id="out">Log out</button></h1>
+    <textarea id="inp" placeholder="Write a note… use #tags inside the text"></textarea>
+    <div class="row"><span class="sp err" id="serr"></span><button class="p" id="save">Save</button></div>
+    <input id="q" type="search" placeholder="Search notes…" style="margin-top:16px">
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+    <div class="row" style="justify-content:center"><button class="g" id="more" hidden>Load more</button></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://jznykxmsvevucdrrqyiz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tKu8pV1vVgXRTwyFpRdPgA_DlWUD1ZN";
+const PAGE = 30;
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+let notes = [], tagList = [], filt = {tag:null, q:""}, editing = null, armed = null, hasMore = false;
+
+function el(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (props||{})) { if (k==="class") e.className = props[k]; else if (k.startsWith("on")) e[k] = props[k]; else e.setAttribute(k, props[k]); }
+  for (const c of kids) if (c!=null) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+const parseTags = t => [...new Set([...t.matchAll(/#([\p{L}\p{N}_-]+)/gu)].map(m => m[1].toLowerCase()))];
+const fmt = t => new Date(t).toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+
+/* ---------- auth ---------- */
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  show(!!session);
+  sb.auth.onAuthStateChange((_e, s) => show(!!s));
+}
+let shown = null;
+function show(on){
+  if (shown === on) return; shown = on;
+  $("#login").hidden = on; $("#app").hidden = !on;
+  if (on) { load(true); loadTags(); }
+}
+$("#lbtn").onclick = async () => {
+  $("#lerr").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email:$("#em").value.trim(), password:$("#pw").value });
+  if (error) $("#lerr").textContent = "Login failed: " + error.message;
+};
+$("#pw").onkeydown = e => { if (e.key==="Enter") $("#lbtn").click(); };
+$("#out").onclick = () => sb.auth.signOut();
+
+/* ---------- data ---------- */
+async function load(reset){
+  if (reset) notes = [];
+  let q = sb.from("notes").select("*")
+    .order("pinned",{ascending:false}).order("created_at",{ascending:false})
+    .range(notes.length, notes.length + PAGE - 1);
+  if (filt.tag) q = q.contains("tags",[filt.tag]);
+  if (filt.q) q = q.ilike("text", "%" + filt.q.replace(/[%_]/g, m => "\\" + m) + "%");
+  const { data, error } = await q;
+  if (error) { $("#serr").textContent = error.message; return; }
+  notes = notes.concat(data); hasMore = data.length === PAGE; render();
+}
+async function loadTags(){
+  const { data } = await sb.from("notes").select("tags");
+  const c = {}; (data||[]).forEach(r => (r.tags||[]).forEach(t => c[t] = (c[t]||0) + 1));
+  tagList = Object.entries(c).sort((a,b) => b[1]-a[1]).map(x => x[0]); render();
+}
+
+$("#save").onclick = async () => {
+  const text = $("#inp").value.trim(); if (!text) return;
+  $("#save").disabled = true; $("#serr").textContent = "";
+  const { error } = await sb.from("notes").insert({ text, tags: parseTags(text) });
+  $("#save").disabled = false;
+  if (error) { $("#serr").textContent = error.message; return; }
+  $("#inp").value = ""; load(true); loadTags();
+};
+let timer;
+$("#q").oninput = e => { clearTimeout(timer); timer = setTimeout(() => { filt.q = e.target.value.trim(); load(true); }, 300); };
+$("#more").onclick = () => load(false);
+
+async function saveEdit(n, text){
+  const { error } = await sb.from("notes").update({ text, tags: parseTags(text) }).eq("id", n.id);
+  if (error) { alert(error.message); return; }
+  editing = null; load(true); loadTags();
+}
+async function togglePin(n){ await sb.from("notes").update({ pinned: !n.pinned }).eq("id", n.id); load(true); }
+async function remove(n){ await sb.from("notes").delete().eq("id", n.id); armed = null; load(true); loadTags(); }
+
+/* ---------- render ---------- */
+function render(){
+  const chips = $("#chips"); chips.replaceChildren();
+  tagList.forEach(t => chips.append(el("button",{class:"chip"+(filt.tag===t?" on":""),onclick:()=>{filt.tag = filt.tag===t ? null : t; load(true);}}, "#"+t)));
+  const list = $("#list"); list.replaceChildren();
+  if (!notes.length) list.append(el("p",{class:"mute"}, filt.q || filt.tag ? "No notes match." : "No notes yet."));
+  notes.forEach(n => {
+    const card = el("div",{class:"note"+(n.pinned?" pin":"")});
+    if (editing === n.id) {
+      const ta = el("textarea"); ta.value = n.text;
+      card.append(ta, el("div",{class:"row"},
+        el("button",{class:"p",onclick:()=>saveEdit(n, ta.value.trim())},"Save"),
+        el("button",{class:"g",onclick:()=>{editing=null;render();}},"Cancel")));
+    } else {
+      const meta = el("div",{class:"meta"});
+      (n.tags||[]).forEach(t => meta.append(el("span",{class:"mute"},"#"+t)));
+      meta.append(el("span",{class:"sp"}), el("span",{class:"mute"}, "#"+n.id+" · "+fmt(n.created_at)));
+      const acts = el("div",{class:"meta",style:"margin-top:8px"},
+        el("button",{class:"chip",onclick:()=>togglePin(n)}, n.pinned?"Unpin":"Pin"),
+        el("button",{class:"chip",onclick:()=>{editing=n.id;render();}},"Edit"),
+        el("button",{class:"chip del",onclick:()=>{ if (armed===n.id) remove(n); else { armed=n.id; render(); setTimeout(()=>{ if(armed===n.id){armed=null;render();} },3000);} }}, armed===n.id ? "Tap again to delete" : "Delete"));
+      card.append(el("p",null,n.text), meta, acts);
+    }
+    list.append(card);
+  });
+  $("#more").hidden = !hasMore;
+}
+boot();
+</script>
+</body>
+</html>
