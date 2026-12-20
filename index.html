@@ -2,92 +2,210 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Smart Note</title>
+<title>Notebook</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#c4572b">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📝</text></svg>">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notebook">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23b5532c%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-family=%22Georgia,serif%22>N</text></svg>">
 <style>
-:root{--bg:#faf8f5;--card:#fff;--ink:#222;--mute:#6f6a63;--line:#e6e1da;--acc:#c4572b;--accink:#fff;--chip:#f0ebe3;--danger:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#252320;--ink:#eee9e2;--mute:#9d968c;--line:#38342f;--acc:#e07a4f;--accink:#1b1a18;--chip:#302d29;--danger:#f2877f}}
+:root{
+  --bg:#f6f1e7;--paper:#fffdf8;--ink:#2b2823;--mute:#8a8276;--line:#e7dfd0;--acc:#b5532c;--accink:#fffdf8;--danger:#a63a2e;
+  --tbl:90%;--tfl:28%;--shadow:0 1px 2px rgba(60,45,20,.06),0 4px 14px rgba(60,45,20,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#191714;--paper:#221f1b;--ink:#ece6da;--mute:#9a9283;--line:#35302a;--acc:#e08a5e;--accink:#191714;--danger:#f08a7e;
+  --tbl:24%;--tfl:80%;--shadow:none}}
+:root[data-theme="dark"]{
+  --bg:#191714;--paper:#221f1b;--ink:#ece6da;--mute:#9a9283;--line:#35302a;--acc:#e08a5e;--accink:#191714;--danger:#f08a7e;
+  --tbl:24%;--tfl:80%;--shadow:none}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:680px;margin:0 auto;padding:16px 16px 80px}
-h1{font-size:1.3rem;margin:4px 0 12px;display:flex;align-items:center}
-h1 span{flex:1}
-input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 8px}
-textarea{min-height:100px;resize:vertical}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.sp{flex:1}
-.p{background:var(--acc);color:var(--accink);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
-.p:disabled{opacity:.5}
-.g{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
-.mute{color:var(--mute);font-size:.85rem}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-.chip{background:var(--chip);color:var(--ink);border:1px solid transparent;border-radius:99px;padding:3px 11px;font:inherit;font-size:.82rem;cursor:pointer}
-.chip.on{border-color:var(--acc);color:var(--acc)}
-.chip.del{color:var(--danger)}
-.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
-.note.pin{border-color:var(--acc)}
-.note p{margin:0 0 8px;white-space:pre-wrap;word-break:break-word}
-.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.err{color:var(--danger);font-size:.9rem;min-height:1.3em}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:20px 18px 120px}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:var(--ink);width:100%}
 [hidden]{display:none!important}
-#login{max-width:360px;margin:12vh auto 0}
+
+header{display:flex;align-items:center;gap:6px;margin:6px 0 18px}
+header h1{flex:1;margin:0;font:600 1.7rem/1.2 var(--serif);letter-spacing:.01em}
+.ico{background:none;border:0;color:var(--mute);padding:8px;border-radius:8px;font-size:.9rem}
+.ico:hover{color:var(--ink)}
+
+.search{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 14px;box-shadow:var(--shadow)}
+.search::placeholder{color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.tag{flex:none;border:1px solid transparent;border-radius:99px;padding:2px 11px;font-size:.8rem;
+  background:hsl(var(--h) 35% var(--tbl));color:hsl(var(--h) 40% var(--tfl))}
+button.tag.on{border-color:hsl(var(--h) 40% var(--tfl))}
+
+.day{margin:26px 0 8px;font:600 .75rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:10px 0;box-shadow:var(--shadow)}
+.note h3{margin:0 0 6px;font:600 1.12rem/1.35 var(--serif)}
+.body{margin:0;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.body.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.more{background:none;border:0;padding:4px 0 0;color:var(--acc);font-size:.85rem}
+.foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.when{font-size:.78rem;color:var(--mute)}
+.sp{flex:1}
+.act{background:none;border:0;padding:2px 6px;font-size:.78rem;color:var(--mute);border-radius:6px}
+.act:hover{color:var(--ink)}
+.act.del{color:var(--danger)}
+.note textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:120px;resize:vertical}
+
+.remember{border-left:3px solid var(--acc);background:var(--paper);border-radius:4px 14px 14px 4px;padding:14px 16px;margin:18px 0 6px;box-shadow:var(--shadow)}
+.remember .lab{font:600 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--acc);display:flex}
+.remember p{margin:6px 0 0;font-family:var(--serif);font-size:1.02rem;white-space:pre-wrap;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+
+.empty{text-align:center;color:var(--mute);margin:60px 0;font-family:var(--serif);font-size:1.05rem}
+.btn{background:var(--acc);color:var(--accink);border:0;border-radius:10px;padding:10px 20px;font-weight:600}
+.btn:disabled{opacity:.5}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:9px 16px;color:var(--ink)}
+.center{display:flex;justify-content:center;margin-top:18px}
+
+.fab{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;
+  background:var(--acc);color:var(--accink);border:0;font-size:2rem;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:5}
+.scrim{position:fixed;inset:0;background:rgba(20,15,5,.4);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+.sheet textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:150px;max-height:50vh;resize:none;
+  font-family:var(--serif);font-size:1.05rem;line-height:1.6}
+.sheet .row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.hint{flex:1;font-size:.78rem;color:var(--mute)}
+@media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:20px}}
+
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:8px 18px;border-radius:99px;font-size:.88rem;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+.err{color:var(--danger);font-size:.88rem;min-height:1.4em;margin:4px 0}
+
+#login{max-width:340px;margin:16vh auto 0}
+#login h1{font:600 2rem var(--serif);margin:0 0 4px}
+#login .sub{color:var(--mute);margin:0 0 22px}
+#login input{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 </style>
 </head>
 <body>
 <main>
   <section id="login" hidden>
-    <h1>📝 Smart Note</h1>
+    <h1>Notebook</h1>
+    <p class="sub">Your thoughts, kept quietly.</p>
     <input id="em" type="email" placeholder="Email" autocomplete="username">
     <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
     <div class="err" id="lerr"></div>
-    <button class="p" id="lbtn" style="width:100%">Log in</button>
+    <button class="btn" id="lbtn" style="width:100%">Log in</button>
   </section>
 
   <section id="app" hidden>
-    <h1><span>📝 Smart Note</span><button class="g" id="out">Log out</button></h1>
-    <textarea id="inp" placeholder="Write a note… use #tags inside the text"></textarea>
-    <div class="row"><span class="sp err" id="serr"></span><button class="p" id="save">Save</button></div>
-    <input id="q" type="search" placeholder="Search notes…" style="margin-top:16px">
+    <header>
+      <h1>Notebook</h1>
+      <button class="ico" id="theme" title="Switch theme">◐</button>
+      <button class="ico" id="out">Log out</button>
+    </header>
+    <input class="search" id="q" type="search" placeholder="Search your notes…">
     <div class="chips" id="chips"></div>
+    <div id="remember"></div>
     <div id="list"></div>
-    <div class="row" style="justify-content:center"><button class="g" id="more" hidden>Load more</button></div>
+    <div class="center"><button class="ghost" id="more" hidden>Show older notes</button></div>
+    <button class="fab" id="fab" aria-label="New note">+</button>
   </section>
 </main>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="sheet">
+    <textarea id="inp" placeholder="What’s on your mind?"></textarea>
+    <div class="err" id="serr"></div>
+    <div class="row">
+      <span class="hint">Use #tags · Ctrl/Cmd + Enter to save</span>
+      <button class="ghost" id="cancel">Close</button>
+      <button class="btn" id="save">Save</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const SUPABASE_URL = "https://jznykxmsvevucdrrqyiz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tKu8pV1vVgXRTwyFpRdPgA_DlWUD1ZN";
 const PAGE = 30;
-
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 let notes = [], tagList = [], filt = {tag:null, q:""}, editing = null, armed = null, hasMore = false;
+const open = new Set();
 
 function el(tag, props, ...kids){
   const e = document.createElement(tag);
-  for (const k in (props||{})) { if (k==="class") e.className = props[k]; else if (k.startsWith("on")) e[k] = props[k]; else e.setAttribute(k, props[k]); }
-  for (const c of kids) if (c!=null) e.append(c.nodeType ? c : document.createTextNode(c));
+  for (const k in (props||{})) { if (k==="class") e.className = props[k]; else if (k==="style") e.style.cssText = props[k]; else if (k.startsWith("on")) e[k] = props[k]; else e.setAttribute(k, props[k]); }
+  for (const c of kids) if (c!=null && c!==false) e.append(c.nodeType ? c : document.createTextNode(c));
   return e;
 }
 const parseTags = t => [...new Set([...t.matchAll(/#([\p{L}\p{N}_-]+)/gu)].map(m => m[1].toLowerCase()))];
-const fmt = t => new Date(t).toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const hue = s => { let h = 0; for (const c of s) h = (h*31 + c.codePointAt(0)) % 360; return h; };
+
+function ago(iso){
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s/60) + " min ago";
+  if (s < 86400) return Math.floor(s/3600) + " h ago";
+  if (s < 7*86400) { const d = Math.floor(s/86400); return d + (d===1 ? " day ago" : " days ago"); }
+  return new Date(iso).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+}
+function dayLabel(iso){
+  const d = new Date(iso), t = new Date();
+  const k = x => x.toDateString();
+  const y = new Date(t); y.setDate(t.getDate()-1);
+  if (k(d)===k(t)) return "Today";
+  if (k(d)===k(y)) return "Yesterday";
+  return d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+}
+function splitNote(text){
+  if (text.includes("\n")) { const i = text.indexOf("\n"); return [text.slice(0,i).trim(), text.slice(i+1).trim()]; }
+  if (text.length <= 90) return [text, ""];
+  const m = text.match(/^(.{10,90}?[.!?])\s/s);
+  return m ? [m[1], text.slice(m[0].length).trim()] : ["", text];
+}
+let toastTimer;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1800); }
+
+/* ---------- theme ---------- */
+const THEMES = ["auto","light","dark"];
+function applyTheme(t){ if (t==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; }
+let theme = "auto"; try { theme = localStorage.getItem("theme") || "auto"; } catch(e) {}
+applyTheme(theme);
+$("#theme").onclick = () => {
+  theme = THEMES[(THEMES.indexOf(theme)+1) % 3]; applyTheme(theme);
+  try { localStorage.setItem("theme", theme); } catch(e) {}
+  toast("Theme: " + theme);
+};
+
+/* ---------- install as app (Android/Chrome) ---------- */
+try {
+  const icon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#b5532c"/><text x="50" y="68" font-size="58" text-anchor="middle" fill="#fff" font-family="Georgia,serif">N</text></svg>');
+  const man = { name:"Notebook", short_name:"Notebook", display:"standalone", background_color:"#f6f1e7", theme_color:"#f6f1e7", start_url: location.href.split("#")[0], icons:[{src:icon,sizes:"any",type:"image/svg+xml",purpose:"any"}] };
+  const l = document.createElement("link"); l.rel = "manifest";
+  l.href = URL.createObjectURL(new Blob([JSON.stringify(man)], {type:"application/manifest+json"}));
+  document.head.append(l);
+} catch(e) {}
 
 /* ---------- auth ---------- */
-async function boot(){
-  const { data:{ session } } = await sb.auth.getSession();
-  show(!!session);
-  sb.auth.onAuthStateChange((_e, s) => show(!!s));
-}
 let shown = null;
 function show(on){
   if (shown === on) return; shown = on;
   $("#login").hidden = on; $("#app").hidden = !on;
-  if (on) { load(true); loadTags(); }
+  if (on) { load(true); loadTags(); loadRemember(); }
 }
+(async () => {
+  const { data:{ session } } = await sb.auth.getSession();
+  show(!!session);
+  sb.auth.onAuthStateChange((_e, s) => show(!!s));
+})();
 $("#lbtn").onclick = async () => {
   $("#lerr").textContent = "";
   const { error } = await sb.auth.signInWithPassword({ email:$("#em").value.trim(), password:$("#pw").value });
@@ -105,63 +223,108 @@ async function load(reset){
   if (filt.tag) q = q.contains("tags",[filt.tag]);
   if (filt.q) q = q.ilike("text", "%" + filt.q.replace(/[%_]/g, m => "\\" + m) + "%");
   const { data, error } = await q;
-  if (error) { $("#serr").textContent = error.message; return; }
+  if (error) { toast(error.message); return; }
   notes = notes.concat(data); hasMore = data.length === PAGE; render();
 }
 async function loadTags(){
   const { data } = await sb.from("notes").select("tags");
   const c = {}; (data||[]).forEach(r => (r.tags||[]).forEach(t => c[t] = (c[t]||0) + 1));
-  tagList = Object.entries(c).sort((a,b) => b[1]-a[1]).map(x => x[0]); render();
+  tagList = Object.entries(c).sort((a,b) => b[1]-a[1]).map(x => x[0]); renderChips();
+}
+async function loadRemember(){
+  const box = $("#remember"); box.replaceChildren();
+  if (filt.tag || filt.q) return;
+  const cutoff = new Date(Date.now() - 30*86400000).toISOString();
+  const { data: ids } = await sb.from("notes").select("id").lt("created_at", cutoff);
+  if (!ids || !ids.length) return;
+  const pick = ids[Math.floor(Math.random()*ids.length)].id;
+  const { data } = await sb.from("notes").select("*").eq("id", pick).maybeSingle();
+  if (!data) return;
+  box.append(el("div",{class:"remember"},
+    el("div",{class:"lab"}, el("span",{class:"sp"}, "From " + ago(data.created_at)), el("button",{class:"act",onclick:()=>box.replaceChildren()},"✕")),
+    el("p",null,data.text)));
 }
 
+/* ---------- composer ---------- */
+function openSheet(){ $("#scrim").hidden = false; $("#serr").textContent = ""; setTimeout(() => $("#inp").focus(), 30); }
+function closeSheet(){ $("#scrim").hidden = true; }
+$("#fab").onclick = openSheet;
+$("#cancel").onclick = closeSheet;
+$("#scrim").onclick = e => { if (e.target.id === "scrim") closeSheet(); };
+$("#inp").onkeydown = e => { if (e.key==="Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("#save").click(); } };
+document.addEventListener("keydown", e => {
+  if (e.key==="Escape") closeSheet();
+  if (e.key==="n" && !e.ctrlKey && !e.metaKey && !e.altKey && shown && $("#scrim").hidden && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); openSheet(); }
+});
 $("#save").onclick = async () => {
   const text = $("#inp").value.trim(); if (!text) return;
   $("#save").disabled = true; $("#serr").textContent = "";
   const { error } = await sb.from("notes").insert({ text, tags: parseTags(text) });
   $("#save").disabled = false;
   if (error) { $("#serr").textContent = error.message; return; }
-  $("#inp").value = ""; load(true); loadTags();
+  $("#inp").value = ""; closeSheet(); toast("Saved ✓"); load(true); loadTags();
 };
+
+/* ---------- search & actions ---------- */
 let timer;
-$("#q").oninput = e => { clearTimeout(timer); timer = setTimeout(() => { filt.q = e.target.value.trim(); load(true); }, 300); };
+$("#q").oninput = e => { clearTimeout(timer); timer = setTimeout(() => { filt.q = e.target.value.trim(); load(true); loadRemember(); }, 300); };
 $("#more").onclick = () => load(false);
 
 async function saveEdit(n, text){
+  if (!text) return;
   const { error } = await sb.from("notes").update({ text, tags: parseTags(text) }).eq("id", n.id);
-  if (error) { alert(error.message); return; }
-  editing = null; load(true); loadTags();
+  if (error) { toast(error.message); return; }
+  editing = null; toast("Updated ✓"); load(true); loadTags();
 }
 async function togglePin(n){ await sb.from("notes").update({ pinned: !n.pinned }).eq("id", n.id); load(true); }
-async function remove(n){ await sb.from("notes").delete().eq("id", n.id); armed = null; load(true); loadTags(); }
+async function remove(n){ await sb.from("notes").delete().eq("id", n.id); armed = null; toast("Deleted"); load(true); loadTags(); }
 
 /* ---------- render ---------- */
-function render(){
+function renderChips(){
   const chips = $("#chips"); chips.replaceChildren();
-  tagList.forEach(t => chips.append(el("button",{class:"chip"+(filt.tag===t?" on":""),onclick:()=>{filt.tag = filt.tag===t ? null : t; load(true);}}, "#"+t)));
+  tagList.forEach(t => chips.append(el("button",{class:"tag"+(filt.tag===t?" on":""),style:"--h:"+hue(t),onclick:()=>{filt.tag = filt.tag===t ? null : t; load(true); loadRemember(); renderChips();}}, "#"+t)));
+}
+function card(n){
+  const c = el("div",{class:"note"});
+  if (editing === n.id) {
+    const ta = el("textarea"); ta.value = n.text;
+    c.append(ta, el("div",{class:"foot"},
+      el("button",{class:"btn",onclick:()=>saveEdit(n, ta.value.trim())},"Save"),
+      el("button",{class:"ghost",onclick:()=>{editing=null;render();}},"Cancel")));
+    setTimeout(() => ta.focus(), 20);
+    return c;
+  }
+  const [title, body] = splitNote(n.text);
+  if (title) c.append(el("h3",null,title));
+  if (body) {
+    const long = body.length > 220 || body.split("\n").length > 4;
+    const isOpen = open.has(n.id);
+    c.append(el("p",{class:"body"+(long && !isOpen ? " clamp" : "")}, body));
+    if (long) c.append(el("button",{class:"more",onclick:()=>{ isOpen ? open.delete(n.id) : open.add(n.id); render(); }}, isOpen ? "Show less" : "Read more"));
+  }
+  const foot = el("div",{class:"foot"});
+  (n.tags||[]).forEach(t => foot.append(el("span",{class:"tag",style:"--h:"+hue(t)}, "#"+t)));
+  foot.append(el("span",{class:"sp"}), el("span",{class:"when",title:new Date(n.created_at).toLocaleString()}, ago(n.created_at)));
+  c.append(foot, el("div",{class:"foot",style:"margin-top:4px"},
+    el("button",{class:"act",onclick:()=>togglePin(n)}, n.pinned ? "Unpin" : "Pin"),
+    el("button",{class:"act",onclick:()=>{editing=n.id;render();}}, "Edit"),
+    el("button",{class:"act del",onclick:()=>{ if (armed===n.id) remove(n); else { armed=n.id; render(); setTimeout(()=>{ if(armed===n.id){armed=null;render();} },3000);} }}, armed===n.id ? "Tap again to delete" : "Delete")));
+  return c;
+}
+function render(){
   const list = $("#list"); list.replaceChildren();
-  if (!notes.length) list.append(el("p",{class:"mute"}, filt.q || filt.tag ? "No notes match." : "No notes yet."));
+  if (!notes.length) {
+    list.append(el("div",{class:"empty"}, filt.q || filt.tag ? "Nothing found here." : "A blank page, waiting for your first thought."));
+    $("#more").hidden = true; return;
+  }
+  let last = null;
   notes.forEach(n => {
-    const card = el("div",{class:"note"+(n.pinned?" pin":"")});
-    if (editing === n.id) {
-      const ta = el("textarea"); ta.value = n.text;
-      card.append(ta, el("div",{class:"row"},
-        el("button",{class:"p",onclick:()=>saveEdit(n, ta.value.trim())},"Save"),
-        el("button",{class:"g",onclick:()=>{editing=null;render();}},"Cancel")));
-    } else {
-      const meta = el("div",{class:"meta"});
-      (n.tags||[]).forEach(t => meta.append(el("span",{class:"mute"},"#"+t)));
-      meta.append(el("span",{class:"sp"}), el("span",{class:"mute"}, "#"+n.id+" · "+fmt(n.created_at)));
-      const acts = el("div",{class:"meta",style:"margin-top:8px"},
-        el("button",{class:"chip",onclick:()=>togglePin(n)}, n.pinned?"Unpin":"Pin"),
-        el("button",{class:"chip",onclick:()=>{editing=n.id;render();}},"Edit"),
-        el("button",{class:"chip del",onclick:()=>{ if (armed===n.id) remove(n); else { armed=n.id; render(); setTimeout(()=>{ if(armed===n.id){armed=null;render();} },3000);} }}, armed===n.id ? "Tap again to delete" : "Delete"));
-      card.append(el("p",null,n.text), meta, acts);
-    }
-    list.append(card);
+    const label = n.pinned ? "📌 Pinned" : dayLabel(n.created_at);
+    if (label !== last) { list.append(el("div",{class:"day"}, label)); last = label; }
+    list.append(card(n));
   });
   $("#more").hidden = !hasMore;
 }
-boot();
 </script>
 </body>
 </html>
